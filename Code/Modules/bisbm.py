@@ -39,14 +39,27 @@ class bisbm():
     #################################################################################
     # Simply load an edgelist and possibly allow for restrictions on workers per job
     #################################################################################
-    def create_graph(self, filename=None, min_workers_per_job=None, drop_giant=False): #, min_jobs_per_workers=None
+    def create_graph(self, filename=None, min_workers_per_job=None, drop_giant=False, dropna=False): #, min_jobs_per_workers=None
         if filename is None:
             raise ValueError("You must specify a filename containing an edge list.")
         else:
             # Load the edgelist from a csv. I should add a check to make sure it contains worker and job ID variables
             self.edgelist = pd.read_pickle(filename)
 
-
+            # --- NEW: handle missing IDs in jid or wid ---
+            missing_mask = self.edgelist['jid'].isna() | self.edgelist['wid'].isna()
+            n_missing = int(missing_mask.sum())
+            if n_missing > 0:
+                if not dropna:
+                    raise ValueError(
+                        f"Found {n_missing} rows with NaN in 'jid' or 'wid'. "
+                        f"Set dropna=True to drop them."
+                    )
+                else:
+                    # Drop rows with missing jid or wid and warn
+                    self.edgelist = self.edgelist.loc[~missing_mask].copy()
+                    print(f"Warning: dropped {n_missing} rows with missing 'jid' or 'wid'.")
+                    
             # Count total number of workers and jobs before restricting based on workers per job
             nj = self.edgelist['jid'].nunique()
             nw = self.edgelist['wid'].nunique()
