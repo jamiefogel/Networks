@@ -280,7 +280,7 @@ for y in range(1985, 2001):  # 1985..2000
     if _3states=='_3states':
         addl_market_vars =["gamma"] # ,"gamma1","gamma_mcmc","gamma1_mcmc","gamma_7500","gamma1_7500","gamma_7500_mcmc","gamma1_7500_mcmc"
     elif _3states=='':
-        addl_market_vars =["gamma","gamma1"]
+        addl_market_vars =["gamma"] #,"gamma1"]
     missing_vars = [var for var in market_vars if var not in addl_market_vars and var not in ['mmc','cbo942d']]
     if missing_vars:
         raise ValueError(f"The following market variables are missing from addl_market_vars: {', '.join(missing_vars)}")

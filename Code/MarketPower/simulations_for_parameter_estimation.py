@@ -547,10 +547,14 @@ def main():
 
 
 
+a = values_right_params_gamma.reset_index().sort_values(by='mu_right_params_gamma')
+a['cum_pop_share'] = np.linspace(0,1,len(a))
+a['markdown_share'] = a['mu_right_params_gamma']
+a['cum_markdown_share'] = a['markdown_share'].cumsum() / a['markdown_share'].sum()
 
-
-
-
+plt.plot(a['cum_pop_share'], a['cum_markdown_share'], label = "Right Params, Gamma")
+plt.plot([0,1],[0,1], linestyle='--', color='gray')
+plt.show()
 
 
 

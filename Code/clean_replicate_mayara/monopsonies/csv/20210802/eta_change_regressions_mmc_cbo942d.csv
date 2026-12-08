@@ -1,2 +1,2 @@
 ols_b,ols_se,iv_b,iv_se,rf_b,rf_se,fs_b,fs_se,fs_F,obs,firms,markets,year,spec,model,tariff,clust,samp,wagevar,weight
-.0011,.0010077,1.120359,.1050158,-.372714,.0213034,-.3326738,.0252592,173.4588,909313,360728,16132,1997,"l","l","lnT","firm","all","lndp","all"
+.0011787,.0010183,.6852087,.2903519,-.2212309,.0843497,-.3228664,.0606887,28.30283,915228,362376,18156,1997,"l","l","lnT","firm","all","lndp","all"

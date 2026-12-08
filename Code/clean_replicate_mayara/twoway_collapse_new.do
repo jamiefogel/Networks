@@ -22,9 +22,9 @@ else if c(username)=="p13861161" & c(os)=="Unix" {
 }
 
 * Set macros
-global outdate = 20250407
+global outdate = 20250804
 global mkt 	   "mmc cbo942d gamma"
-global g3states "" // "" 
+global g3states "_3states" // "" 
 
 * Make folders with output date if they don't yet exist
 cap mkdir "${monopsonies}/csv/${outdate}"
@@ -55,6 +55,7 @@ cap mkdir "${monopsonies}/dta/coeffs/${outdate}"
 	drop if mmc==13007 | mmc==23014
 	
 	* Merge tariff shocks 
+	capture destring ibgesubsector, replace
 	merge m:1 cnae95 using `t_change', keep(1 3) 
 	gegen 	ibge = max(ibgesubsector), by(fakeid_firm)
 	gen 	T 	 = (ibge<14 | ibge==25)	
@@ -95,16 +96,44 @@ cap mkdir "${monopsonies}/dta/coeffs/${outdate}"
 	collapse (sum) firm_mkt_emp earningsdecmw (mean) lndecearn res_lndecearn ///
 				   lndp (firstnm) chng_lnTRAINS T, by(fakeid_firm ${mkt})
 	
-	gen double	   firm_mkt_emp_sq  = firm_mkt_emp^2
-	gen double     earningsdecmw_sq = earningsdecmw^2
-	gen double     lndecearn_sq 	= lndecearn^2
-	gen double     res_lndecearn_sq = res_lndecearn^2
-	gen double     lndp_sq 			= lndp^2
-	gen double     chng_lnTRAINS_sq = chng_lnTRAINS^2
-	gen 		   n_firm      	    = 1 
-	collapse (sum) n_firm (mean) firm_mkt_emp firm_mkt_emp_sq earningsdecmw ///
-		earningsdecmw_sq lndecearn lndecearn_sq lndp lndp_sq res_lndecearn  ///
-		res_lndecearn_sq chng_lnTRAINS chng_lnTRAINS_sq T, by(${mkt})
+			
+	ren (firm_mkt_emp earningsdecmw lndecearn res_lndecearn chng_lnTRAINS) ///
+		(emp		  dw            lndw      res_lndw      chng_lnT     )
+				  
+	gen n_firm = 1 
+
+	order fakeid_firm ${mkt} n_firm emp dw lndw res_lndw lndp chng_lnT T
+	
+	foreach v of varlist emp dw lndw res_lndw lndp chng_lnT { 
+		gen double	`v'_sq = `v'^2
+	}
+	
+	gen double	emp_dw 				= emp*dw
+	gen double	emp_lndw 			= emp*lndw
+	gen double	emp_res_lndw 		= emp*res_lndw
+	gen double	emp_lndp 			= emp*lndp
+	gen double	emp_chng_lnT 		= emp*chng_lnT
+	
+	gen double	dw_lndw 			= dw*lndw
+	gen double	dw_res_lndw 		= dw*res_lndw
+	gen double	dw_lndp 			= dw*lndp
+	gen double	dw_chng_lnT 		= dw*chng_lnT
+	
+	gen double	lndw_res_lndw 		= lndw*res_lndw
+	gen double	lndw_lndp 			= lndw*lndp
+	gen double	lndw_chng_lnT 		= lndw*chng_lnT
+	
+	gen double	res_lndw_lndp 		= res_lndw*lndp
+	gen double	res_lndw_chng_lnT 	= res_lndw*chng_lnT
+	
+	gen double	lndp_chng_lnT 		= lndp*chng_lnT
+	
+	foreach v of varlist emp* dw* lndw* res_* lndp* chng_* { 
+		gen double	`v'_T = `v'*T
+	}
+
+	collapse (sum) n_firm (mean) T emp* dw* lndw* res_* lndp* chng_*, by(${mkt})
 
 	duplicates drop
-	outsheet using "${monopsonies}/csv/${outdate}/twoway_collapse${g3states}.csv", comma replace
+	save "${monopsonies}/csv/${outdate}/twoway_collapse${3states}.dta", replace
+	

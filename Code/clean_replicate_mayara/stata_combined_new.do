@@ -33,7 +33,7 @@ cap mkdir "${monopsonies}/dta/coeffs/${outdate}"
 do "${encrypted}/Felix_JMP/3_analysis/specs_config.do"
 args spec
 di "`spec'"
-if "`spec'"=="" local spec "3states_original"
+if "`spec'"=="" local spec "original"
 di "`spec'"
 
 if "`spec'" == "" {
@@ -68,8 +68,11 @@ display "Using path suffix: ${path}"
 
 	foreach y in 1988 1991 1997 {		
 		u "${monopsonies}/sas/rais_for_earnings_premia`y'_gamma${g3states}.dta", clear
+		merge m:1 fakeid_firm using "${monopsonies}/sas/firm_public_flags`y'${g3states}.dta", keep(3)
 		isid fakeid_worker
 		drop if mmc==13007 | mmc==23014
+		
+		drop if public_flag==1
 		
 		* Keep if education category is well-defined
 		keep if !missing(educ)

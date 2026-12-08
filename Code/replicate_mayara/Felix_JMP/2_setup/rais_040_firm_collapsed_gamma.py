@@ -83,7 +83,7 @@ def valid(year, market_vars, _3states):
     )
     group["maxemp"] = group.groupby("fakeid_firm")["emp"].transform("max")
     ibge = group[group["emp"] == group["maxemp"]].drop_duplicates("fakeid_firm")
-    del temp, group
+    del temp, group, df_rais
     
     if ibge.empty:
         print("  -> No valid ibge data for this year after filtering.")
@@ -129,16 +129,17 @@ def valid(year, market_vars, _3states):
         df_rais_full["ibgesubsector"].notna() & (df_rais_full["ibgesubsector"] != 24) &
         df_rais_full["agegroup"].between(3, 7, inclusive="both")
     )
-    df_rais_filtered = df_rais_full[mask_full].copy()
+    df_rais_full = df_rais_full[mask_full].copy()
     
     # Merge 1: with crosswalk_muni_to_mmc_DK17 on municipality=codemun
-    merged1 = df_rais_filtered.merge(
+    merged1 = df_rais_full.merge(
         df_cross_muni[["codemun", "mmc"]],
         left_on="municipality",
         right_on="codemun",
         how="inner"
     )
     merged1.drop(columns=["codemun"], inplace=True)
+    del df_rais_full
     
     # Merge 2: with firm CNAE master on fakeid_firm
     merged2 = merged1.merge(
@@ -250,7 +251,11 @@ def master(all_valid, market_vars, collapsed_prefix):
 # 5. Putting it all together
 # -------------------------------------------------------------------
 def main():
-      
+    '''
+    market_vars=["mmc", "cbo942d"]
+    file_suffix="mmc_cbo942d"
+    _3states=""
+    '''
     chosen_spec, market_vars, file_suffix, _3states = parse_spec(root)
     print(chosen_spec)
     print(market_vars)

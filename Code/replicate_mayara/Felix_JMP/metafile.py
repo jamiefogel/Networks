@@ -105,13 +105,13 @@ XX I don't think we actually need to run these because I don't think their outpu
         
 
         "rais_010_annual_files_20210802_w_sbm.py",
+        "rais_020_earliest_firm_cnae.py",
+        "rais_030_for_earnings_premia_gamma.py",
 
 
 '''
 run_configs = {
     "python_scripts": [
-        "rais_020_earliest_firm_cnae.py",
-        "rais_030_for_earnings_premia_gamma.py",
         "rais_040_firm_collapsed_gamma.py", 
         "rais_050_market_collapsed_v2_gamma.py"    
     ],
